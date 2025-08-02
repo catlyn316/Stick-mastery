@@ -1,0 +1,297 @@
+-- 基本服務與玩家
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local LocalPlayer = Players.LocalPlayer
+
+-- GUI 主體
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+ScreenGui.Name = "MaolingHub"
+
+-- 修正：主框架樣式
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 450, 0, 350)
+Frame.Position = UDim2.new(0.5, -225, 0.5, -175)
+Frame.BackgroundColor3 = Color3.fromRGB(25, 25, 35)
+Frame.BorderSizePixel = 0
+Frame.Active = true
+Frame.Draggable = true
+
+-- 添加漸層效果
+local gradient = Instance.new("UIGradient", Frame)
+gradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(25, 25, 35)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(35, 35, 50))
+}
+gradient.Rotation = 45
+
+-- 添加外發光效果
+local stroke = Instance.new("UIStroke", Frame)
+stroke.Color = Color3.fromRGB(100, 150, 255)
+stroke.Thickness = 2
+stroke.Transparency = 0.5
+
+Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 15)
+
+-- 修正：標題樣式
+local Title = Instance.new("TextLabel", Frame)
+Title.Size = UDim2.new(1, -80, 0, 50)
+Title.Position = UDim2.new(0, 15, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "✨ 貓玲的腳本區 ✨"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 22
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextXAlignment = Enum.TextXAlignment.Left
+
+-- 添加標題發光效果
+local titleStroke = Instance.new("UIStroke", Title)
+titleStroke.Color = Color3.fromRGB(100, 150, 255)
+titleStroke.Thickness = 1
+titleStroke.Transparency = 0.3
+
+-- 修正：關閉按鈕樣式和功能
+local Close = Instance.new("TextButton", Frame)
+Close.Size = UDim2.new(0, 35, 0, 35)
+Close.Position = UDim2.new(1, -40, 0, 8)
+Close.Text = "x"
+Close.BackgroundColor3 = Color3.fromRGB(220, 60, 60)
+Close.TextColor3 = Color3.fromRGB(255, 255, 255)
+Close.Font = Enum.Font.GothamBold
+Close.TextSize = 18
+Close.BorderSizePixel = 0
+
+-- 添加關閉按鈕效果
+local closeGradient = Instance.new("UIGradient", Close)
+closeGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(220, 60, 60)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(180, 40, 40))
+}
+
+Instance.new("UICorner", Close).CornerRadius = UDim.new(0, 8)
+
+-- 修正：關閉按鈕功能
+Close.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+-- 修正：最小化按鈕樣式
+local Minimize = Instance.new("TextButton", Frame)
+Minimize.Size = UDim2.new(0, 35, 0, 35)
+Minimize.Position = UDim2.new(1, -80, 0, 8)
+Minimize.Text = "─"
+Minimize.BackgroundColor3 = Color3.fromRGB(100, 100, 120)
+Minimize.TextColor3 = Color3.fromRGB(255, 255, 255)
+Minimize.Font = Enum.Font.GothamBold
+Minimize.TextSize = 16
+Minimize.BorderSizePixel = 0
+
+local minimizeGradient = Instance.new("UIGradient", Minimize)
+minimizeGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(100, 100, 120)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(80, 80, 100))
+}
+
+Instance.new("UICorner", Minimize).CornerRadius = UDim.new(0, 8)
+
+-- 修正：內容區域（移除側邊欄，直接使用內容區域放置按鈕）
+local Content = Instance.new("Frame", Frame)
+Content.Size = UDim2.new(1, -20, 1, -55)
+Content.Position = UDim2.new(0, 10, 0, 50)
+Content.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+Content.BorderSizePixel = 0
+
+local contentGradient = Instance.new("UIGradient", Content)
+contentGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(40, 40, 60)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 50, 75))
+}
+
+Instance.new("UICorner", Content).CornerRadius = UDim.new(0, 10)
+
+-- 修正：縮小功能的尺寸
+local isMinimized = false
+local fullSize = UDim2.new(0, 450, 0, 350)
+local miniSize = UDim2.new(0, 450, 0, 50)
+
+Minimize.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    Content.Visible = not isMinimized
+    Frame.Size = isMinimized and miniSize or fullSize
+end)
+
+-- 按鈕創建函數
+local function createButton(text, position, parent)
+    local btn = Instance.new("TextButton", parent)
+    btn.Size = UDim2.new(0, 180, 0, 35)
+    btn.Position = position
+    btn.Text = text
+    btn.BackgroundColor3 = Color3.fromRGB(80, 140, 220)
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextSize = 16
+    btn.Font = Enum.Font.GothamBold
+    btn.BorderSizePixel = 0
+    
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 8)
+    
+    local btnStroke = Instance.new("UIStroke", btn)
+    btnStroke.Color = Color3.fromRGB(120, 170, 255)
+    btnStroke.Thickness = 1
+    btnStroke.Transparency = 0.6
+    
+    -- hover效果
+    btn.MouseEnter:Connect(function()
+        btn.BackgroundColor3 = Color3.fromRGB(100, 160, 240)
+        btnStroke.Transparency = 0.3
+    end)
+    
+    btn.MouseLeave:Connect(function()
+        btn.BackgroundColor3 = Color3.fromRGB(80, 140, 220)
+        btnStroke.Transparency = 0.6
+    end)
+    
+    return btn
+end
+
+-- 創建功能按鈕
+local posLockBtn = createButton("位置固定: 關", UDim2.new(0.5, -90, 0, 30), Content)
+local autoHitBtn = createButton("連戳: 關", UDim2.new(0.5, -90, 0, 80), Content)
+
+-- 狀態顯示標籤
+local statusLabel = Instance.new("TextLabel", Content)
+statusLabel.Size = UDim2.new(1, -20, 0, 100)
+statusLabel.Position = UDim2.new(0, 10, 0, 130)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "狀態：等待操作..."
+statusLabel.Font = Enum.Font.Gotham
+statusLabel.TextSize = 14
+statusLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+statusLabel.TextXAlignment = Enum.TextXAlignment.Left
+statusLabel.TextYAlignment = Enum.TextYAlignment.Top
+statusLabel.TextWrapped = true
+
+-- 位置固定功能變數
+local isPosLockEnabled = false
+local posLockLoop = nil
+local savedPosition = nil
+
+-- 連戳功能變數
+local isAutoHitEnabled = false
+local autoHitLoop = nil
+
+-- 獲取最近的玩家函數
+local function getNearestPlayer()
+    local character = LocalPlayer.Character
+    if not character or not character:FindFirstChild("HumanoidRootPart") then
+        return nil
+    end
+    
+    local nearestPlayer = nil
+    local nearestDistance = math.huge
+    local myPosition = character.HumanoidRootPart.Position
+    
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            local distance = (player.Character.HumanoidRootPart.Position - myPosition).Magnitude
+            if distance < nearestDistance then
+                nearestDistance = distance
+                nearestPlayer = player
+            end
+        end
+    end
+    
+    return nearestPlayer, nearestDistance
+end
+
+-- 位置固定功能
+posLockBtn.MouseButton1Click:Connect(function()
+    isPosLockEnabled = not isPosLockEnabled
+    posLockBtn.Text = isPosLockEnabled and "位置固定: 開" or "位置固定: 關"
+    
+    if isPosLockEnabled then
+        local character = LocalPlayer.Character
+        if character and character:FindFirstChild("HumanoidRootPart") then
+            savedPosition = character.HumanoidRootPart.CFrame
+            statusLabel.Text = "狀態：位置已固定在當前位置"
+            
+            posLockLoop = task.spawn(function()
+                while isPosLockEnabled and character and character:FindFirstChild("HumanoidRootPart") and savedPosition do
+                    character.HumanoidRootPart.CFrame = savedPosition
+                    task.wait()
+                end
+            end)
+        else
+            statusLabel.Text = "狀態：無法固定位置 - 角色不存在"
+            isPosLockEnabled = false
+            posLockBtn.Text = "位置固定: 關"
+        end
+    else
+        if posLockLoop then
+            task.cancel(posLockLoop)
+            posLockLoop = nil
+            savedPosition = nil
+        end
+        statusLabel.Text = "狀態：位置固定已關閉"
+    end
+end)
+
+-- 連戳功能
+autoHitBtn.MouseButton1Click:Connect(function()
+    isAutoHitEnabled = not isAutoHitEnabled
+    autoHitBtn.Text = isAutoHitEnabled and "連戳: 開" or "連戳: 關"
+    
+    if isAutoHitEnabled then
+        statusLabel.Text = "狀態：連戳功能已開啟，正在尋找目標..."
+        
+        autoHitLoop = task.spawn(function()
+            local hitCount = 0
+            while isAutoHitEnabled and hitCount < 99999 do
+                local nearestPlayer, distance = getNearestPlayer()
+                
+                if nearestPlayer and nearestPlayer.Character and nearestPlayer.Character:FindFirstChild("Torso") then
+                    local success, error = pcall(function()
+                        local args = {
+                            [1] = nearestPlayer.Character.Torso
+                        }
+                        ReplicatedStorage.GeneralHit:FireServer(unpack(args))
+                        hitCount = hitCount + 1
+                    end)
+                    
+                    if success then
+                        statusLabel.Text = string.format("狀態：正在攻擊 %s (距離: %.1f) - 次數: %d", nearestPlayer.Name, distance, hitCount)
+                    else
+                        statusLabel.Text = "狀態：攻擊失敗 - " .. tostring(error)
+                    end
+                else
+                    statusLabel.Text = "狀態：未找到有效目標，繼續搜索..."
+                end
+                
+                task.wait(0.00001) -- 極短等待時間以實現最快速度
+            end
+            
+            if hitCount >= 99999 then
+                statusLabel.Text = "狀態：連戳完成 - 已達到最大次數 (99999)"
+                isAutoHitEnabled = false
+                autoHitBtn.Text = "連戳: 關"
+            end
+        end)
+    else
+        if autoHitLoop then
+            task.cancel(autoHitLoop)
+            autoHitLoop = nil
+        end
+        statusLabel.Text = "狀態：連戳功能已關閉"
+    end
+end)
+
+-- 當玩家離開遊戲時清理
+Players.LocalPlayer.AncestryChanged:Connect(function()
+    if not Players.LocalPlayer.Parent then
+        if posLockLoop then
+            task.cancel(posLockLoop)
+        end
+        if autoHitLoop then
+            task.cancel(autoHitLoop)
+        end
+    end
+end)
